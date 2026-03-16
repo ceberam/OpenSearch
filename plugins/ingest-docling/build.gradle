@@ -1,0 +1,50 @@
+/*
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * The OpenSearch Contributors require contributions made to
+ * this file be licensed under the Apache-2.0 license or a
+ * compatible open source license.
+ */
+
+apply plugin: 'opensearch.yaml-rest-test'
+
+opensearchplugin {
+  description = 'Ingest processor that uses Docling to extract contents'
+  classname = 'org.opensearch.ingest.docling.IngestDoclingPlugin'
+}
+
+versions << [
+  'docling'  : '0.4.7',
+  'jackson'  : '2.18.2'
+]
+
+dependencies {
+  // Docling dependencies
+  api "ai.docling:docling-core:${versions.docling}"
+  api "ai.docling:docling-serve-api:${versions.docling}"
+  api "ai.docling:docling-serve-client:${versions.docling}"
+  
+  // Jackson for JSON processing (required by Docling)
+  api "com.fasterxml.jackson.core:jackson-core:${versions.jackson}"
+  api "com.fasterxml.jackson.core:jackson-databind:${versions.jackson}"
+  api "com.fasterxml.jackson.core:jackson-annotations:${versions.jackson}"
+  
+  // Logging
+  api "org.slf4j:slf4j-api:${versions.slf4j}"
+}
+
+restResources {
+  restApi {
+    includeCore '_common', 'cluster', 'nodes', 'ingest', 'index', 'get'
+  }
+}
+
+tasks.named("dependencyLicenses").configure {
+  mapping from: /docling-.*/, to: 'docling'
+  mapping from: /jackson-.*/, to: 'jackson'
+}
+
+thirdPartyAudit {
+  ignoreMissingClasses()
+}
+

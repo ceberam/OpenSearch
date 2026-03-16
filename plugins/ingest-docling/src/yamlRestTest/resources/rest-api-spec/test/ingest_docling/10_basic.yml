@@ -1,0 +1,76 @@
+---
+"Test docling processor exists":
+  - do:
+      cluster.state: {}
+
+  - match: { nodes.$master.ingest.processors: [docling] }
+
+---
+"Test docling processor with ignore_missing":
+  - do:
+      ingest.put_pipeline:
+        id: "docling-pipeline"
+        body:  >
+          {
+            "description": "Test docling processor with ignore_missing",
+            "processors": [
+              {
+                "docling" : {
+                  "field" : "field1",
+                  "ignore_missing" : true
+                }
+              }
+            ]
+          }
+  - match: { acknowledged: true }
+
+  - do:
+      index:
+        index: test
+        id: "1"
+        pipeline: "docling-pipeline"
+        body: {
+          field2: "value2"
+        }
+
+  - do:
+      get:
+        index: test
+        id: "1"
+  - match: { _source.field2: "value2" }
+
+---
+"Test docling processor with target field":
+  - do:
+      ingest.put_pipeline:
+        id: "docling-pipeline-target"
+        body:  >
+          {
+            "description": "Test docling processor with target field",
+            "processors": [
+              {
+                "docling" : {
+                  "field" : "data",
+                  "target_field" : "extracted",
+                  "ignore_missing" : true
+                }
+              }
+            ]
+          }
+  - match: { acknowledged: true }
+
+  - do:
+      index:
+        index: test
+        id: "2"
+        pipeline: "docling-pipeline-target"
+        body: {
+          other_field: "value"
+        }
+
+  - do:
+      get:
+        index: test
+        id: "2"
+  - match: { _source.other_field: "value" }
+

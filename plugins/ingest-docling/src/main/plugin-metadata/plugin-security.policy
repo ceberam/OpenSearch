@@ -1,0 +1,26 @@
+/*
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * The OpenSearch Contributors require contributions made to
+ * this file be licensed under the Apache-2.0 license or a
+ * compatible open source license.
+ */
+
+grant {
+  // needed for Docling to connect to Docling Serve
+  permission java.net.SocketPermission "*", "connect,resolve";
+  
+  // needed for Docling API
+  permission java.lang.RuntimePermission "accessDeclaredMembers";
+  permission java.lang.RuntimePermission "getClassLoader";
+  permission java.lang.RuntimePermission "setContextClassLoader";
+  
+  // needed for reading properties
+  permission java.util.PropertyPermission "*", "read";
+  
+  // needed for environment variables
+  permission java.lang.RuntimePermission "getenv.DOCLING_SERVER_URL";
+  
+  // needed for reflection used by Jackson
+  permission java.lang.reflect.ReflectPermission "suppressAccessChecks";
+};

@@ -1,0 +1,4 @@
+Docling Java
+Copyright 2026 IBM
+
+This product includes software developed by IBM Research Zurich.
